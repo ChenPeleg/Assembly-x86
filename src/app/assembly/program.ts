@@ -1,4 +1,3 @@
-import { LodashUtils } from "../util/lodash-utils";
 import {Instruction} from "../emulation/instruction/instruction";
 import {CPU} from "../emulation/cpu";
 import {EncodedInstruction} from "./encoding";
@@ -7,7 +6,7 @@ import { MemoryDefinition } from "./assembler-memory-definition";
 
 export class LineMap
 {
-    private mapping: any = {};
+    private mapping: Record<string, number> = {};
 
     public mapLine(address: number, line: number)
     {
@@ -15,11 +14,11 @@ export class LineMap
     }
     public getLineByAddress(address: number): number
     {
-        return LodashUtils.findLast(this.mapping, (_line: number, key: string) => Number(key) <= address) as number;
+        return Object.entries(this.mapping).findLast(([key]) => Number(key) <= address)?.[1] as number;
     }
     public getAddressByLine(row: number): number
     {
-        return Number(LodashUtils.findKey(this.mapping, (line: number) => line === row));
+        return Number(Object.keys(this.mapping).find((key) => this.mapping[key] === row));
     }
 }
 

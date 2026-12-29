@@ -111,6 +111,10 @@
               "path": "./extra-webpack.config.js"
             },
             "polyfills": ["zone.js", "zone.js/testing"],
+            "include": [
+              "**/*.spec.ts",
+              "../test/**/*.spec.ts"
+            ],
             "tsConfig": "tsconfig.spec.json",
             "karmaConfig": "karma.conf.js",
             "inlineStyleLanguage": "css",

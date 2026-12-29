@@ -1,4 +1,3 @@
-import { LodashUtils } from "../util/lodash-utils";
 import {LabelParameter} from "../emulation/instruction/parameter";
 
 import { AssemblyException } from "./assembler-exception";
@@ -13,7 +12,7 @@ class Label
 
 export class LabelResolver
 {
-    private labels: any = {};
+    private labels: Record<string, Label> = {};
     // @ts-ignore
   private lastGlobalLabel: Label = null;
     private unresolvedParameters: { labelParameter: LabelParameter, line: number }[] = [];
@@ -54,8 +53,8 @@ export class LabelResolver
     }
     resolveAddresses()
     {
-        LodashUtils.each(this.unresolvedParameters, (record: { labelParameter: LabelParameter, line: number }) => {
-            if (!LodashUtils.has(this.labels, record.labelParameter.label))
+        this.unresolvedParameters.forEach((record: { labelParameter: LabelParameter, line: number }) => {
+            if (!Object.hasOwn(this.labels, record.labelParameter.label))
             {
                 throw new AssemblyException("Unknown label " + record.labelParameter.label, record.line + 1);
             }
@@ -82,10 +81,10 @@ export class LabelResolver
     }
     private hasLabel(label: string): boolean
     {
-        return LodashUtils.has(this.labels, label);
+        return Object.hasOwn(this.labels, label);
     }
     private findPreviousGlobalLabel(address: number): Label
     {
-        return LodashUtils.findLast(this.labels, (label: Label) => !label.local && label.address <= address) as Label;
+        return Object.values(this.labels).findLast((label) => !label.local && label.address <= address) as Label;
     }
 }
