@@ -1,4 +1,3 @@
-import { LodashUtils } from "../util/lodash-utils";
 import { LineMap, Program } from "./program";
 import { EncodedInstruction } from "./encoding";
 import { Move } from "../emulation/instruction/mov";
@@ -280,8 +279,8 @@ export class Assembler {
     instruction: { tag: string; type: string; name: string; operands: any[] },
     assemblyData: AssemblyData
   ): EncodedInstruction {
-    if (!LodashUtils.has(InstructionMapping, instruction.name)) {
-      if (LodashUtils.has(InstructionMapping, instruction.name.toUpperCase())) {
+    if (!Object.hasOwn(InstructionMapping, instruction.name)) {
+      if (Object.hasOwn(InstructionMapping, instruction.name.toUpperCase())) {
         instruction.name = instruction.name.toUpperCase();
       } else {
         throw new AssemblyException(
@@ -325,7 +324,7 @@ export class Assembler {
     mapping[Parameter.DerefConstant] = this.parseLabelParameter;
     mapping[Parameter.Memory] = this.parseMemoryParameter;
 
-    return LodashUtils.map(operands ?? [], (operand: any) => {
+    return (operands ?? []).map((operand: any) => {
       let innerOperand: any = this.getInnerParameter(operand);
       return mapping[this.getTag(innerOperand)].call(
         this,
@@ -351,7 +350,7 @@ export class Assembler {
     assemblyData: AssemblyData
   ): LabelParameter {
     let labelParameter: LabelParameter;
-    if (LodashUtils.has(operand, "deref") && operand.deref) {
+    if (Object.hasOwn(operand, "deref") && operand.deref) {
       labelParameter = new DerefLabelParameter(
         size,
         operand.tag === "Label" ? operand.value : "",
@@ -407,7 +406,7 @@ export class Assembler {
   }
   private parseRegisterName(operand: any): string {
     let registerName: string = operand.name;
-    if (!LodashUtils.has(REGISTER_INDEX, registerName)) {
+    if (!Object.hasOwn(REGISTER_INDEX, registerName)) {
       throw new AssemblyException("Unknown register " + registerName);
     }
 
@@ -427,13 +426,13 @@ export class Assembler {
       }
     }
 
-    let parameterMask = LodashUtils.map(operands ?? [], (operand: any) =>
+    let parameterMask = (operands ?? []).map((operand: any) =>
       this.getTag(this.getInnerParameter(operand))
     );
     let validMasks: string[][] = instruction.validParameters;
 
     for (let i = 0; i < validMasks.length; i++) {
-      if (LodashUtils.isEqual(parameterMask, validMasks[i])) {
+      if (JSON.stringify(parameterMask) === JSON.stringify(validMasks[i])) {
         return;
       }
     }
@@ -451,10 +450,10 @@ export class Assembler {
 
   private getTag(operand: any): string {
     let tag: string = operand.tag;
-    if (LodashUtils.includes(["Label", "Number"], tag)) {
+    if (["Label", "Number"].includes(tag)) {
       tag = Parameter.Constant;
 
-      if (LodashUtils.has(operand, "deref") && operand.deref) {
+      if (Object.hasOwn(operand, "deref") && operand.deref) {
         tag = Parameter.DerefConstant;
       }
     } else if (tag === "Mem") {

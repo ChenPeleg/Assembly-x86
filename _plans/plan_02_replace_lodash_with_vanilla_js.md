@@ -1,5 +1,13 @@
 # Plan 2: Replace Lodash with Vanilla JS
 
+**Status:** Done
+
+What was different from the text below:
+- `src/app/util/lodash-utils.ts` already stood between the code and lodash, and only a test comparison still used the package. The calls are now plain JS, and the helper, its lodash twin and their tests are removed.
+- `Object.hasOwn` and `findLast` need the `es2023` library in `tsconfig.json`. Every browser that Angular 20 supports has them.
+- The specs in `test/` (assembler, CPU instructions, ALU) were never run by `npm test`. `angular.json` now includes them, and `test/program.spec.ts` covers line lookup, local labels, breakpoints and registers.
+- Clicking a line number marks a breakpoint in the editor, but the editor does not pass it on to the CPU, so the program does not stop there. This was so before, and is not part of this plan.
+
 ## Objective
 Remove the `lodash` and `@types/lodash` dependencies and replace every lodash call with an equivalent vanilla JS expression. Lodash is used in five files across the assembly, emulation, and component layers.
 
