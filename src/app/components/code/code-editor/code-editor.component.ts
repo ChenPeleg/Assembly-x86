@@ -103,8 +103,15 @@ export class CodeEditorComponent implements AfterViewInit {
 
   private _breakpoints: { [key: number]: boolean } = {};
 
+  /**
+   * Rows with a breakpoint, counted from 0 like the rows of the program.
+   * The editor counts its lines from 1.
+   */
   get breakpoints(): number[] {
-    return Object.keys(this._breakpoints).map((key) => parseInt(key, 10));
+    return Object.keys(this._breakpoints)
+      .map((key) => parseInt(key, 10))
+      .filter((line) => this._breakpoints[line])
+      .map((line) => line - 1);
   }
 
   get editorHeight() {
@@ -162,7 +169,9 @@ export class CodeEditorComponent implements AfterViewInit {
     ];
 
     let myExt: Extension = [
-      BuildBreakPointGutterExtension(this._breakpoints),
+      BuildBreakPointGutterExtension(this._breakpoints, () =>
+        this.breakpointChange.emit(this.breakpoints)
+      ),
       ...minimalSetup,
       customCMTheme,
       customFoldGutter(),
@@ -196,26 +205,6 @@ export class CodeEditorComponent implements AfterViewInit {
       changes: { from: 0, to: view.state.doc.length, insert: newContent },
     });
     view.dispatch(transaction);
-  }
-
-  private toggleBreakpoint(row: number) {
-    // if (DEBUG_NO_EVENTS) {
-    //   return;
-    // }
-    // if (this.hasBreakpoint(row)) {
-    //   this.legacyAceEditor?.session.clearBreakpoint(row);
-    //   _.remove(this._breakpoints, (value: number) => value === row);
-    // } else {
-    //   this.legacyAceEditor?.session.setBreakpoint(row, "ace_breakpoint");
-    //   this._breakpoints.push(row);
-    // }
-    //
-    // this.breakpointChange.emit(this._breakpoints);
-  }
-
-  private hasBreakpoint(row: number): boolean {
-    return false;
-    // return _.includes(this._breakpoints, row);
   }
 
   private removeActiveLine() {

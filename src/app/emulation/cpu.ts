@@ -90,7 +90,8 @@ export class CPU
     private _onError: EventEmitter<RuntimeException> = new EventEmitter<RuntimeException>();
     private _running: boolean = false;
     private _breakpoints: number[] | undefined;
-    private stoppedOnBreakpoint: boolean = false;
+    // Where execution stopped, so that going on doesn't stop again at the same place
+    private stoppedAt: number | null = null;
     private scheduleTimeout: any = null;
 
     constructor(private _program: Program,
@@ -174,6 +175,7 @@ export class CPU
 
     reset()
     {
+        this.stoppedAt = null;
         this.getRegisterByName("EIP").setValue(0);
         this.getRegisterByName("ESP").setValue(this.memory.size);
         this.getRegisterByName("EBP").setValue(this.memory.size);
@@ -186,21 +188,19 @@ export class CPU
             return;
         }
 
-        if (this.hasBreakpoint())
+        if (this.running && this.hasBreakpoint() && this.stoppedAt !== this.eip)
         {
-            if (!this.stoppedOnBreakpoint)
-            {
-                this.stoppedOnBreakpoint = true;
-                this.pause();
-                return;
-            }
-            else
-            {
-                this.stoppedOnBreakpoint = false;
-            }
+            this.pause();
+            return;
         }
 
+        this.stoppedAt = null;
         this.executeOneInstruction();
+
+        if (!this.running)
+        {
+            this.stoppedAt = this.eip;
+        }
     }
     run()
     {
@@ -218,6 +218,7 @@ export class CPU
     pause()
     {
         this._running = false;
+        this.stoppedAt = this.eip;
         this.clearScheduledRun();
     }
     halt()
