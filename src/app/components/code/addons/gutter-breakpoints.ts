@@ -2,9 +2,10 @@ import { EditorView, gutter, ViewUpdate } from "@codemirror/view";
 import { Extension } from "@codemirror/state";
 import { BreakMarker } from "./gutter-breakpoints-custom-marker";
 
-export function BuildBreakPointGutterExtension(breakPointRef: {
-  [key: number]: boolean;
-}): Extension {
+export function BuildBreakPointGutterExtension(
+  breakPointRef: { [key: number]: boolean },
+  onChange: () => void
+): Extension {
   const breakpoints = breakPointRef;
   return gutter({
     class: "asm-breakpoints",
@@ -15,12 +16,9 @@ export function BuildBreakPointGutterExtension(breakPointRef: {
         const lineNumber = view.state.doc.lineAt(line.from).number;
 
         breakpoints[lineNumber] = !breakpoints[lineNumber];
-        const changes = { from: line.from, to: line.to };
-
-        const changespec = { from: line.from, to: line.to };
-        // @ts-ignore
-        const updated = view.state.update([{ changes: changespec }]);
-        view.dispatch(updated);
+        // An empty transaction, so that the gutter is drawn again
+        view.dispatch({});
+        onChange();
 
         return true;
       },

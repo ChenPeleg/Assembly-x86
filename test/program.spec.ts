@@ -68,6 +68,57 @@ describe("CPU", () => {
     expect(cpu.getRegisterByName("EAX").getValue()).toBe(11);
   });
 
+  it("Stops on every round of a loop", () => {
+    const cpu = createCpu();
+    cpu.breakpoints = [9];
+    const values: number[] = [];
+
+    for (let i = 0; i < 2; i++) {
+      cpu.runSync();
+      expect(cpu.activeLine).toBe(9);
+      values.push(cpu.getRegisterByName("EAX").getValue());
+    }
+    expect(values).toEqual([3, 7]);
+
+    cpu.runSync();
+    expect(cpu.isFinished()).toBe(true);
+  });
+
+  it("Stops on the next breakpoint after the current one is removed", () => {
+    const cpu = createCpu();
+    cpu.breakpoints = [2, 5];
+    cpu.runSync();
+    expect(cpu.activeLine).toBe(2);
+
+    cpu.breakpoints = [5];
+    cpu.runSync();
+    expect(cpu.activeLine).toBe(5);
+  });
+
+  it("Stops on the first line again after a reset", () => {
+    const cpu = createCpu();
+    cpu.breakpoints = [2];
+    cpu.runSync();
+    expect(cpu.eip).toBe(0);
+
+    cpu.halt();
+    cpu.reset();
+    cpu.runSync();
+    expect(cpu.eip).toBe(0);
+  });
+
+  it("Steps through a breakpoint without an extra step", () => {
+    const cpu = createCpu();
+    cpu.breakpoints = [4, 5];
+    cpu.step();
+    expect(cpu.activeLine).toBe(4);
+    cpu.step();
+    expect(cpu.activeLine).toBe(5);
+
+    cpu.runSync();
+    expect(cpu.isFinished()).toBe(true);
+  });
+
   it("Finds registers by index", () => {
     const cpu = createCpu();
     cpu.getRegisterByName("EBX").setValue(258);
